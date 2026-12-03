@@ -1,0 +1,220 @@
+---
+/*
+ * The clickable map of the circles: the Connectors Circle in the centre, the
+ * circles joined to it on the first ring, and their sub-circles on the outer ring.
+ * Every circle links to its own page. Used on the home page.
+ */
+import { directory, url } from '../lib/records';
+
+const dir = await directory();
+const all = [...dir.circles];
+const byName = (a: { data: { name: string } }, b: { data: { name: string } }) =>
+  a.data.name.localeCompare(b.data.name);
+
+// The top-level circle (the Connectors Circle) is the centre of the map.
+const hub = all.find((c) => !c.data.parent)!;
+const childrenOf = (id: string) => all.filter((c) => c.data.parent === id).sort(byName);
+
+// The map shows two levels around the centre: the circles that join the hub,
+// then their sub-circles. Anything deeper is not drawn.
+const level1 = childrenOf(hub.id);
+
+/** Splits a name into lines of about `max` characters, so it fits inside a circle. */
+function wrap(text: string, max: number): string[] {
+  const lines: string[] = [];
+  let current = '';
+  for (const word of text.split(' ')) {
+    if (current && (current + ' ' + word).length > max) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = current ? current + ' ' + word : word;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+/** Vertical offsets so a block of text lines is centred on the circle's middle. */
+const offsets = (count: number, lineHeight: number) =>
+  Array.from({ length: count }, (_, i) => (i - (count - 1) / 2) * lineHeight + lineHeight / 3);
+
+// --- Diagram layout -----------------------------------------------------------
+// Each circle joined to the hub gets a slice of the ring, sized by how many
+// sub-circles it has (a circle with none counts as 1 slice, one with four counts
+// as 5). Its sub-circles are spread across that slice, so none of them overlap.
+// The map is drawn in these units and scaled to the page, so the sizes are large
+// to keep the text readable once it is shrunk to fit.
+const size = 1600;
+const centre = size / 2;
+const hubRadius = 120;
+const ring1Radius = 520;
+const ring1NodeRadius = 80;
+const ring2Radius = 720;
+const ring2NodeRadius = 72;
+
+/**
+ * Shrinks a label's font size when its longest word would not fit across the circle,
+ * so one-word names such as "Announcements" stay inside their circle.
+ */
+const fitFont = (lines: string[], radius: number, base: number) => {
+  const longest = Math.max(...lines.map((l) => l.length));
+  return Math.min(base, Math.floor((radius * 2 * 0.9) / (longest * 0.56)));
+};
+
+const slices = level1.map((c) => 1 + childrenOf(c.id).length);
+const totalSlices = slices.reduce((a, b) => a + b, 0);
+let cursor = -Math.PI / 2; // start at the top and go clockwise
+
+const ring1 = level1.map((c, i) => {
+  const sector = (2 * Math.PI * slices[i]) / totalSlices;
+  const angle = cursor + sector / 2;
+  const kids = childrenOf(c.id);
+  const lines1 = wrap(c.data.name, 10);
+  const placed = {
+    id: c.id,
+    lines: lines1,
+    fs: fitFont(lines1, ring1NodeRadius, 24),
+    x: centre + ring1Radius * Math.cos(angle),
+    y: centre + ring1Radius * Math.sin(angle),
+    kids: kids.map((k, j) => {
+      const a = cursor + ((j + 0.5) * sector) / kids.length;
+      const lines2 = wrap(k.data.name, 10);
+      return {
+        id: k.id,
+        lines: lines2,
+        fs: fitFont(lines2, ring2NodeRadius, 21),
+        x: centre + ring2Radius * Math.cos(a),
+        y: centre + ring2Radius * Math.sin(a),
+      };
+    }),
+  };
+  cursor += sector;
+  return placed;
+});
+
+const ring1Lines = ring1.map((n) => ({ x: n.x, y: n.y }));
+const ring2 = ring1.flatMap((n) => n.kids.map((k) => ({ ...k, parentX: n.x, parentY: n.y })));
+---
+<section aria-labelledby="map-heading">
+  <h2 id="map-heading">How the circles connect</h2>
+  <p class="section-note">
+    The {hub.data.name} is at the centre. The circles joined to it are around it, and their sub-circles are on the outer ring. Select a circle to open its page. The full list of circles is on the Circles page.
+  </p>
+  <svg
+    class="circle-map"
+    viewBox={`0 0 ${size} ${size}`}
+    role="group"
+    aria-label={`Map of the circles. ${level1.length} circles connect to the ${hub.data.name}, and ${ring2.length} sub-circles connect to them.`}
+  >
+    {/* Lines first, so the circles are drawn on top of them. */}
+    {ring1Lines.map((n) => (
+      <line x1={centre} y1={centre} x2={n.x} y2={n.y} class="map-line" />
+    ))}
+    {ring2.map((k) => (
+      <line x1={k.parentX} y1={k.parentY} x2={k.x} y2={k.y} class="map-line map-line-sub" />
+    ))}
+
+    {ring1.map((n) => (
+      <a href={url(`circles/${n.id}/`)}>
+        <title>{dir.circleName(n.id)}</title>
+        <circle cx={n.x} cy={n.y} r={ring1NodeRadius} class="map-node" />
+        <text text-anchor="middle" class="map-label" style={`font-size: ${n.fs}px`}>
+          {n.lines.map((line, i) => (
+            <tspan x={n.x} y={n.y + offsets(n.lines.length, 27)[i]}>{line}</tspan>
+          ))}
+        </text>
+      </a>
+    ))}
+
+    {ring2.map((k) => (
+      <a href={url(`circles/${k.id}/`)}>
+        <title>{dir.circleName(k.id)}</title>
+        <circle cx={k.x} cy={k.y} r={ring2NodeRadius} class="map-node map-node-sub" />
+        <text text-anchor="middle" class="map-label map-label-sub" style={`font-size: ${k.fs}px`}>
+          {k.lines.map((line, i) => (
+            <tspan x={k.x} y={k.y + offsets(k.lines.length, 24)[i]}>{line}</tspan>
+          ))}
+        </text>
+      </a>
+    ))}
+
+    <a href={url(`circles/${hub.id}/`)}>
+      <title>{hub.data.name}</title>
+      <circle cx={centre} cy={centre} r={hubRadius} class="map-hub" />
+      <text text-anchor="middle" class="map-label map-label-hub">
+        {wrap(hub.data.name, 14).map((line, i, all) => (
+          <tspan x={centre} y={centre + offsets(all.length, 30)[i]}>{line}</tspan>
+        ))}
+      </text>
+    </a>
+  </svg>
+</section>
+
+<style>
+  .circle-map {
+    width: 100%;
+    max-width: 62rem;
+    height: auto;
+    display: block;
+    margin: 1rem auto;
+  }
+
+  .map-line {
+    stroke: #35342f;
+    stroke-width: 5;
+  }
+
+  .map-line-sub {
+    stroke-width: 4;
+  }
+
+  .map-node {
+    fill: #f4f2ec;
+    stroke: #35342f;
+    stroke-width: 4;
+  }
+
+  .map-node-sub {
+    fill: #ffffff;
+    stroke-width: 3;
+  }
+
+  .map-hub {
+    fill: #35342f;
+    stroke: #35342f;
+    stroke-width: 4;
+  }
+
+  .map-label {
+    font-size: 24px;
+    fill: #35342f;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  .map-label-sub {
+    font-size: 21px;
+  }
+
+  /* The centre label sits on the charcoal, so it needs white text (about 11:1 contrast). */
+  .map-label-hub {
+    fill: #ffffff;
+    font-weight: 700;
+    font-size: 28px;
+  }
+
+  /* Keyboard focus: thicken the ring of the focused circle. */
+  .circle-map a:focus {
+    outline: none;
+  }
+
+  .circle-map a:focus .map-node,
+  .circle-map a:focus .map-hub {
+    stroke: #b35c00;
+    stroke-width: 6;
+  }
+
+  .circle-map a:hover .map-node {
+    fill: #e8e4d8;
+  }
+</style>

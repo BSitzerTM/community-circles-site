@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Badge from '../components/Badge.astro';
+import CircleMap from '../components/CircleMap.astro';
 import {
   addDays,
   allRoles,
@@ -46,6 +47,8 @@ const latestMeetings = byDate(await publicMeetings()).slice(0, 5);
       </p>
     </div>
   </div>
+
+  <CircleMap />
 
   <section aria-labelledby="ending-heading">
     <h2 id="ending-heading">Role terms ending in the next 60 days</h2>
