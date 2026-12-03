@@ -340,6 +340,108 @@ h3 {
   padding: 0.15rem 0 0.15rem 0.25rem;
 }
 
+/* Newsletter issues on the home page: each one is a panel that opens to show the full text. */
+.issues {
+  display: grid;
+  gap: 1rem;
+}
+
+.issue {
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.issue summary {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  padding: 1rem 3rem 1rem 1.25rem;
+  position: relative;
+  cursor: pointer;
+  list-style: none;
+  background: var(--tint);
+}
+
+.issue summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A plus sign that turns into a minus sign while the issue is open. */
+.issue summary::after {
+  content: '+';
+  position: absolute;
+  right: 1.1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.issue[open] summary::after {
+  content: '\2212';
+}
+
+.issue summary:hover {
+  background: #ebe8df;
+}
+
+.issue-date {
+  grid-row: span 2;
+  padding: 0.3rem 0.7rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.issue-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.issue-summary {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.issue-body {
+  padding: 1rem 1.25rem 0.5rem;
+  border-top: 2px solid var(--ink);
+}
+
+.issue-body h3 {
+  margin: 1.5rem 0 0.4rem;
+  padding-left: 0.75rem;
+  border-left: 5px solid var(--link);
+  font-size: 1.1rem;
+}
+
+.issue-body h2 {
+  margin: 1.75rem 0 0.4rem;
+  font-size: 1.25rem;
+}
+
+.issue-body ul {
+  padding-left: 1.4rem;
+}
+
+.issue-link {
+  margin: 0;
+  padding: 0 1.25rem 1rem;
+}
+
+.issue summary:focus-visible {
+  outline-offset: -4px;
+}
+
 /* A row of pill-shaped links, used on the Circles page and the home page. */
 .chip-nav ul,
 .chip-list {

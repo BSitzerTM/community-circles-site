@@ -2,9 +2,14 @@
 import Base from '../layouts/Base.astro';
 import CircleMap from '../components/CircleMap.astro';
 import { byDate, formatDate, publicNewsletters, url } from '../lib/records';
+import { render } from 'astro:content';
 
-// The three most recent published newsletters, shown under the circle map.
-const latestNewsletters = byDate(await publicNewsletters()).slice(0, 3);
+// The three most recent published newsletters. Each opens as a panel on the home page.
+const latestNewsletters = await Promise.all(
+  byDate(await publicNewsletters())
+    .slice(0, 3)
+    .map(async (n) => ({ n, Content: (await render(n)).Content })),
+);
 
 // The community's WhatsApp invite, carried over from the previous marineestate.co.za page.
 const JOIN_URL = 'https://chat.whatsapp.com/BFUSLaW8r3I8UpCcEt1OPL';
@@ -96,22 +101,28 @@ const agreements = [
 
   <section aria-labelledby="newsletter-heading">
     <h2 id="newsletter-heading">Newsletter</h2>
-    <p class="section-note">News and updates from across the circles.</p>
+    <p class="section-note">News and updates from across the circles. Open an issue to read it in full.</p>
     {
       latestNewsletters.length === 0 ? (
         <p class="empty">The first newsletter is on its way. Please check back soon.</p>
       ) : (
-        <ul class="card-list">
-          {latestNewsletters.map((n) => (
-            <li class="card">
-              <h3 class="card-title">
-                <a href={url(`newsletter/${n.id}/`)}>{n.data.title}</a>
-              </h3>
-              <p class="meta">{formatDate(n.data.date)}</p>
-              {n.data.summary ? <p>{n.data.summary}</p> : null}
-            </li>
+        <div class="issues">
+          {latestNewsletters.map(({ n, Content }) => (
+            <details class="issue">
+              <summary>
+                <span class="issue-date">{formatDate(n.data.date)}</span>
+                <span class="issue-title">{n.data.title}</span>
+                {n.data.summary ? <span class="issue-summary">{n.data.summary}</span> : null}
+              </summary>
+              <div class="issue-body">
+                <Content />
+              </div>
+              <p class="issue-link">
+                <a href={url(`newsletter/${n.id}/`)}>Open this issue on its own page</a>
+              </p>
+            </details>
           ))}
-        </ul>
+        </div>
       )
     }
     <p><a href={url('newsletter/')}>All newsletters</a></p>
