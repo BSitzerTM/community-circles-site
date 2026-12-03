@@ -213,8 +213,12 @@ h3 {
   margin: 0.5rem 0 1rem;
 }
 
+/* Both intro paragraphs share one size, colour and spacing. */
 .intro p {
-  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  max-width: 46rem;
+  margin: 0 0 1rem;
 }
 
 /* About page and 404: a logo beside the heading. */
