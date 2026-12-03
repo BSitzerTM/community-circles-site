@@ -80,6 +80,9 @@ export const publicDecisions = () =>
 export const publicActions = () =>
   getCollection('actions', (a) => a.data.visibility === 'public');
 
+export const publicNewsletters = () =>
+  getCollection('newsletters', (n) => n.data.visibility === 'public' && n.data.status === 'published');
+
 export const allPeople = () => getCollection('people');
 export const allCircles = () => getCollection('circles');
 export const allRoles = () => getCollection('roles');

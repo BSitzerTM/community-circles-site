@@ -40,7 +40,8 @@ community-circles-site/
 │   │   ├── roles/                Title, circle, holder, term dates, status.
 │   │   ├── meetings/             Date, circle, attendees, agenda, decisions, minutes (Markdown body).
 │   │   ├── decisions/            Title, proposal, outcome, review date, linked meeting.
-│   │   └── actions/              Title, owner, circle, due date, status, linked meeting, notes.
+│   │   ├── actions/              Title, owner, circle, due date, status, linked meeting, notes.
+│   │   └── newsletters/          Title, date, summary, Markdown body. Draft or published.
 │   ├── components/
 │   │   └── Badge.astro           A labelled status tag, such as "Overdue".
 │   ├── layouts/
@@ -48,13 +49,14 @@ community-circles-site/
 │   ├── lib/
 │   │   └── records.ts            Shared helpers. The only route to meetings, decisions and actions for pages.
 │   ├── pages/                    One file per page of the site. Folders with [id] make one page per record.
-│   │   ├── index.astro           Home: role terms ending soon, overdue actions, latest meetings.
+│   │   ├── index.astro           Home: landing page, circle map, latest newsletters.
 │   │   ├── about.astro           How the site works and how to edit it.
 │   │   ├── search.astro          Site-wide search.
 │   │   ├── 404.astro             Page not found.
 │   │   ├── circles/              Circle list and one page per circle.
 │   │   ├── roles/                "Who holds what" table and one page per role (with its history).
 │   │   ├── meetings/             Searchable meeting list and one page per meeting.
+│   │   ├── newsletter/           Newsletter list and one page per newsletter.
 │   │   ├── decisions/index.astro Decisions, with reviews due soon highlighted.
 │   │   ├── actions/index.astro   Action table with filters and overdue marking.
 │   │   └── people/               People list and one page per person.

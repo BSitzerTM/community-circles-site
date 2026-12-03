@@ -46,10 +46,10 @@ export async function loadCollection(name) {
 
 /**
  * Records that must never appear on the public site:
- * members-only meetings, decisions and actions, and draft meetings.
+ * members-only meetings, decisions, actions and newsletters, and drafts of meetings and newsletters.
  */
 export function isHidden(collection, record) {
   if (record.data.visibility === 'members') return true;
-  if (collection === 'meetings' && record.data.status === 'draft') return true;
+  if ((collection === 'meetings' || collection === 'newsletters') && record.data.status === 'draft') return true;
   return false;
 }

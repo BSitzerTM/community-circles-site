@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import { byDate, formatDate, publicNewsletters, url } from '../../lib/records';
+
+// Only published, public newsletters. Drafts and members-only issues are never listed.
+const newsletters = byDate(await publicNewsletters());
+---
+<Base title="Newsletter">
+  <h1>Newsletter</h1>
+  <p class="lede">News and updates from across the circles, newest first.</p>
+
+  {
+    newsletters.length === 0 ? (
+      <p class="empty">The first newsletter is on its way. Please check back soon.</p>
+    ) : (
+      <ul class="card-list">
+        {newsletters.map((n) => (
+          <li class="card">
+            <h2 class="card-title">
+              <a href={url(`newsletter/${n.id}/`)}>{n.data.title}</a>
+            </h2>
+            <p class="meta">{formatDate(n.data.date)}</p>
+            {n.data.summary ? <p>{n.data.summary}</p> : null}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Base>

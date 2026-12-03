@@ -15,7 +15,7 @@ import path from 'node:path';
 import { loadCollection, isHidden } from './lib/records.mjs';
 
 const DIST = path.resolve(import.meta.dirname, '../dist');
-const COLLECTIONS = ['meetings', 'decisions', 'actions'];
+const COLLECTIONS = ['meetings', 'decisions', 'actions', 'newsletters'];
 
 if (!existsSync(DIST)) {
   console.error('Privacy check: dist/ was not found. Run the build first.');

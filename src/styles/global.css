@@ -146,6 +146,49 @@ a:hover {
   font-weight: 800;
 }
 
+/* Submenu under Circles: opens on hover and when a link inside it has keyboard focus. */
+.has-submenu {
+  position: relative;
+}
+
+.submenu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 20;
+  min-width: 12rem;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 16px rgba(53, 52, 47, 0.18);
+}
+
+.has-submenu:hover > .submenu,
+.has-submenu:focus-within > .submenu {
+  display: block;
+}
+
+.submenu a {
+  display: flex;
+  padding: 0.4rem 0.65rem;
+  white-space: nowrap;
+}
+
+/* A small arrow shows that Circles opens a submenu. */
+.has-submenu > a::after {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  margin: -0.15rem 0 0 0.15rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
 /* --- Layout ----------------------------------------------------------------- */
 
 main {
@@ -250,6 +293,80 @@ h3 {
 
 .intro-text p:last-child {
   margin-bottom: 0;
+}
+
+/* Home page: call-to-action buttons, three-up cards and the numbered group agreements. */
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.5rem 0 1.5rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.6rem 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.button:hover {
+  text-decoration: underline wavy;
+  text-underline-offset: 4px;
+}
+
+.button-quiet {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.card-grid {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.agreements {
+  columns: 2 20rem;
+  column-gap: 2.5rem;
+  margin: 0.5rem 0 0;
+  padding-left: 1.5rem;
+}
+
+.agreements li {
+  break-inside: avoid;
+  padding: 0.15rem 0 0.15rem 0.25rem;
+}
+
+/* A row of pill-shaped links, used on the Circles page and the home page. */
+.chip-nav ul,
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip-nav a,
+.chip-list li {
+  display: inline-block;
+  padding: 0.3rem 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.chip-nav a:hover {
+  background: var(--tint);
+  text-decoration: underline wavy;
+  text-underline-offset: 4px;
 }
 
 /* About page and 404: a logo beside the heading. */
@@ -519,6 +636,30 @@ input[type='date'] {
 @media (max-width: 40rem) {
   h1 {
     font-size: 1.7rem;
+  }
+
+  .has-submenu {
+    flex-basis: 100%;
+  }
+
+  .submenu {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    position: static;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .submenu a {
+    padding: 0.25rem 0.5rem;
+    font-weight: 500;
+  }
+
+  .has-submenu > a::after {
+    display: none;
   }
 
   .intro {

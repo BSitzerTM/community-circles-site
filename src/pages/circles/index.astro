@@ -22,6 +22,17 @@ const deeper = all.filter((c) => !tree.some((t) => t.circle.id === c.id));
   <h1>Circles</h1>
   <p class="lede">A circle is a team with a clear aim. Each circle has roles, meets regularly and makes its own decisions.</p>
 
+  <!-- Links to the rest of the public record. The same pages are in the Circles menu. -->
+  <nav class="chip-nav" aria-label="More of the public record">
+    <ul>
+      <li><a href={url('roles/')}>Roles</a></li>
+      <li><a href={url('meetings/')}>Meetings</a></li>
+      <li><a href={url('decisions/')}>Decisions</a></li>
+      <li><a href={url('actions/')}>Actions</a></li>
+      <li><a href={url('people/')}>People</a></li>
+    </ul>
+  </nav>
+
   <h2>All circles</h2>
   <ul class="card-list">
     {

@@ -19,17 +19,25 @@ const {
 } = Astro.props;
 
 // Each entry is [path under the site, label]. The home page has path ''.
-const navItems: [string, string][] = [
-  ['', 'Home'],
-  ['circles/', 'Circles'],
-  ['roles/', 'Roles'],
-  ['meetings/', 'Meetings'],
-  ['decisions/', 'Decisions'],
-  ['actions/', 'Actions'],
-  ['people/', 'People'],
-  ['search/', 'Search'],
-  ['about/', 'About'],
-  ['service-requests.html', 'Service requests'],
+// Circles has a submenu holding the rest of the public record.
+type NavItem = { path: string; label: string; children?: [string, string][] };
+const navItems: NavItem[] = [
+  { path: '', label: 'Home' },
+  {
+    path: 'circles/',
+    label: 'Circles',
+    children: [
+      ['circles/', 'All circles'],
+      ['roles/', 'Roles'],
+      ['meetings/', 'Meetings'],
+      ['decisions/', 'Decisions'],
+      ['actions/', 'Actions'],
+      ['people/', 'People'],
+    ],
+  },
+  { path: 'search/', label: 'Search' },
+  { path: 'about/', label: 'About' },
+  { path: 'service-requests.html', label: 'Service requests' },
 ];
 
 // Marks the current page in the menu. aria-current tells screen readers which page this is.
@@ -38,6 +46,10 @@ const isCurrent = (path: string) => {
   const target = url(path);
   return path === '' ? here === target : here.startsWith(target);
 };
+
+// A top-level item with a submenu is "current" while you are on any page inside it.
+const isInside = (item: NavItem) =>
+  isCurrent(item.path) || (item.children ?? []).some(([path]) => isCurrent(path));
 ---
 <!doctype html>
 <html lang="en">
@@ -63,14 +75,49 @@ const isCurrent = (path: string) => {
       <nav aria-label="Main">
         <ul class="nav-list">
           {
-            navItems.map(([path, label]) => (
-              <li>
-                <a href={url(path)} aria-current={isCurrent(path) ? 'page' : undefined}>
-                  {path === '' ? (
+            navItems.map((item) => (
+              <li class={item.children ? 'has-submenu' : undefined}>
+                <a
+                  href={url(item.path)}
+                  aria-current={
+                    item.children
+                      ? isInside(item)
+                        ? isCurrent(item.path) && Astro.url.pathname === url(item.path)
+                          ? 'page'
+                          : 'true'
+                        : undefined
+                      : isCurrent(item.path)
+                        ? 'page'
+                        : undefined
+                  }
+                >
+                  {item.path === '' ? (
                     <img class="nav-mark" src={url('brand/mark-sm.png')} alt="" width="32" height="28" />
                   ) : null}
-                  {label}
+                  {item.label}
                 </a>
+                {item.children ? (
+                  <ul class="submenu" aria-label={`${item.label} pages`}>
+                    {item.children.map(([path, label]) => (
+                      <li>
+                        <a
+                          href={url(path)}
+                          aria-current={
+                            path === 'circles/'
+                              ? Astro.url.pathname === url(path)
+                                ? 'page'
+                                : undefined
+                              : isCurrent(path)
+                                ? 'page'
+                                : undefined
+                          }
+                        >
+                          {label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </li>
             ))
           }

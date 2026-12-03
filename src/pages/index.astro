@@ -1,38 +1,33 @@
 ---
 import Base from '../layouts/Base.astro';
-import Badge from '../components/Badge.astro';
 import CircleMap from '../components/CircleMap.astro';
-import {
-  addDays,
-  allRoles,
-  byDate,
-  daysBetween,
-  directory,
-  formatDate,
-  isOverdue,
-  dueKey,
-  publicActions,
-  publicMeetings,
-  today,
-  url,
-} from '../lib/records';
+import { byDate, formatDate, publicNewsletters, url } from '../lib/records';
 
-// Built fresh each day by the scheduled workflow, so the "soon" and "overdue" lists stay current.
-const now = today();
-const horizon = addDays(now, 60);
-const dir = await directory();
+// The three most recent published newsletters, shown under the circle map.
+const latestNewsletters = byDate(await publicNewsletters()).slice(0, 3);
 
-// Active roles whose term ends in the next 60 days.
-const endingRoles = (await allRoles())
-  .filter((r) => r.data.status === 'active' && r.data.term_end >= now && r.data.term_end <= horizon)
-  .sort((a, b) => a.data.term_end.localeCompare(b.data.term_end));
+// The community's WhatsApp invite, carried over from the previous marineestate.co.za page.
+const JOIN_URL = 'https://chat.whatsapp.com/BFUSLaW8r3I8UpCcEt1OPL';
 
-// Public actions still open after their due date.
-const overdueActions = (await publicActions())
-  .filter((a) => isOverdue(a.data, now))
-  .sort((a, b) => dueKey(a.data.due_date).localeCompare(dueKey(b.data.due_date)));
-
-const latestMeetings = byDate(await publicMeetings()).slice(0, 5);
+// Our shared values and group agreements, from the General Community Circle minutes.
+const values = ['Joy', 'Empathy', 'Respect', 'Collaboration', 'Equality', 'Grace', 'Support'];
+const agreements = [
+  'Care for each other',
+  'To see each other as equals',
+  'Be kind',
+  'Listen deeply',
+  'Bias to action',
+  'Try to ask open ended questions',
+  'Get involved in the community',
+  'Open discussion space where we can exchange ideas freely',
+  "Don't be mean",
+  'Not to be fear-based',
+  "Don't interrupt or cut another's idea down.",
+  'A community that is liquid in its state of connecting',
+  'A dynamic organised caring community.',
+  'Strong social cohesion',
+  'To find a common interest in each group that is a vehicle for connection.',
+];
 ---
 <Base title="Home">
   <!-- The logo is shown in the header, so the page heading is kept for screen readers only. -->
@@ -59,85 +54,82 @@ const latestMeetings = byDate(await publicMeetings()).slice(0, 5);
     </div>
   </div>
 
+  <p class="button-row">
+    <a class="button" href={JOIN_URL}>Join the community on WhatsApp</a>
+    <a class="button button-quiet" href={url('circles/')}>Browse the circles</a>
+  </p>
+
+  <section aria-labelledby="about-heading">
+    <h2 id="about-heading">What we are about</h2>
+    <ul class="card-list card-grid">
+      <li class="card">
+        <h3>Our aim</h3>
+        <p>To be a more connected community.</p>
+      </li>
+      <li class="card">
+        <h3>Our vision</h3>
+        <p>For residents to be connected, supported and cared for by each other.</p>
+      </li>
+      <li class="card">
+        <h3>Our mission</h3>
+        <p>To be a curator of one of the best residential community experiences.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="values-heading">
+    <h2 id="values-heading">Our values</h2>
+    <ul class="chip-list">
+      {values.map((value) => <li>{value}</li>)}
+    </ul>
+  </section>
+
+  <section aria-labelledby="agreements-heading">
+    <h2 id="agreements-heading">Our group agreements</h2>
+    <p class="section-note">How we choose to treat each other, in every circle.</p>
+    <ol class="agreements">
+      {agreements.map((agreement) => <li>{agreement}</li>)}
+    </ol>
+  </section>
+
   <CircleMap />
 
-  <section aria-labelledby="ending-heading">
-    <h2 id="ending-heading">Role terms ending in the next 60 days</h2>
+  <section aria-labelledby="newsletter-heading">
+    <h2 id="newsletter-heading">Newsletter</h2>
+    <p class="section-note">News and updates from across the circles.</p>
     {
-      endingRoles.length === 0 ? (
-        <p class="empty">No role terms end in the next 60 days.</p>
+      latestNewsletters.length === 0 ? (
+        <p class="empty">The first newsletter is on its way. Please check back soon.</p>
       ) : (
         <ul class="card-list">
-          {endingRoles.map((role) => {
-            const days = daysBetween(now, role.data.term_end);
-            return (
-              <li class="card">
-                <h3>
-                  <a href={url(`roles/${role.id}/`)}>{role.data.title}</a>
-                  <span class="muted"> in {dir.circleName(role.data.circle)}</span>
-                </h3>
-                <p class="meta">
-                  <span>Holder: {dir.personName(role.data.holder) || 'Vacant'}</span>
-                  <span>
-                    Term ends {formatDate(role.data.term_end)}
-                    {days <= 30 ? <Badge tone="warn">Ends within 30 days</Badge> : null}
-                  </span>
-                </p>
-              </li>
-            );
-          })}
-        </ul>
-      )
-    }
-  </section>
-
-  <section aria-labelledby="overdue-heading">
-    <h2 id="overdue-heading">Overdue actions</h2>
-    {
-      overdueActions.length === 0 ? (
-        <p class="empty">No public actions are overdue.</p>
-      ) : (
-        <ul class="card-list">
-          {overdueActions.map((action) => (
+          {latestNewsletters.map((n) => (
             <li class="card">
-              <h3>
-                <a href={url('actions/')}>{action.data.title}</a>
-                <Badge tone="alert">Overdue</Badge>
+              <h3 class="card-title">
+                <a href={url(`newsletter/${n.id}/`)}>{n.data.title}</a>
               </h3>
-              <p class="meta">
-                <span>Owner: {dir.personName(action.data.owner)}</span>
-                <span>{action.data.due_date ? `Due ${formatDate(action.data.due_date)}` : 'No due date'}</span>
-                <span>Status: {action.data.status}</span>
-              </p>
+              <p class="meta">{formatDate(n.data.date)}</p>
+              {n.data.summary ? <p>{n.data.summary}</p> : null}
             </li>
           ))}
         </ul>
       )
     }
+    <p><a href={url('newsletter/')}>All newsletters</a></p>
   </section>
 
-  <section aria-labelledby="meetings-heading">
-    <h2 id="meetings-heading">Latest meetings</h2>
-    {
-      latestMeetings.length === 0 ? (
-        <p class="empty">No published meetings yet.</p>
-      ) : (
-        <ul class="card-list">
-          {latestMeetings.map((meeting) => (
-            <li class="card">
-              <h3>
-                <a href={url(`meetings/${meeting.id}/`)}>
-                  {dir.circleName(meeting.data.circle)}, {formatDate(meeting.data.date)}
-                </a>
-              </h3>
-              <p class="meta">
-                <span>Facilitator: {dir.personName(meeting.data.facilitator) || 'Not recorded'}</span>
-              </p>
-            </li>
-          ))}
-        </ul>
-      )
-    }
-    <p><a href={url('meetings/')}>All meetings</a></p>
+  <section aria-labelledby="record-heading">
+    <h2 id="record-heading">The public record</h2>
+    <p class="section-note">
+      How the circles work in the open: who holds each role, what was discussed and decided, and what is being done.
+    </p>
+    <nav class="chip-nav" aria-label="The public record">
+      <ul>
+        <li><a href={url('roles/')}>Roles</a></li>
+        <li><a href={url('meetings/')}>Meetings</a></li>
+        <li><a href={url('decisions/')}>Decisions</a></li>
+        <li><a href={url('actions/')}>Actions</a></li>
+        <li><a href={url('people/')}>People</a></li>
+      </ul>
+    </nav>
   </section>
 </Base>

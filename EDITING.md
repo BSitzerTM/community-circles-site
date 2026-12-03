@@ -72,6 +72,10 @@ The meeting now appears on the **Meetings** page. Published meetings also appear
 
 ### Updating an action
 
+The quickest way: on the public **Actions** page, click **Update** at the end of the action's row. It opens that action in the editor (you will be asked to log in with GitHub first).
+
+Or from the editor:
+
 1. Open **Actions**, then click the action's name.
 2. Change the **Status** to one of:
    - **Open**: not yet started.
@@ -126,6 +130,20 @@ Use this when someone takes on a role, or a role is renewed.
 People must exist before you can choose them in other forms, so add people first.
 
 ---
+
+## 7a. Publishing a newsletter
+
+1. Open **Newsletters** and click **New Newsletters**.
+2. Fill in:
+   - **Title**: for example "December news".
+   - **Date sent**: the date the newsletter went out.
+   - **Summary**: one or two sentences. This is the teaser shown on the home page and the newsletter list.
+   - **Visibility**: usually **Public**.
+   - **Status**: choose **Draft** while you work, then **Published** when it is ready.
+3. Write or paste the newsletter into the **Newsletter** box. You can use headings, bold text, bullet points and links.
+4. Click **Publish**.
+
+Published, public newsletters appear in the **Newsletter** section of the home page (the latest three) and on the **Newsletter** page, which lists every issue. Drafts and members-only newsletters are never shown.
 
 ## 8. Things to watch for
 

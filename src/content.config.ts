@@ -152,6 +152,21 @@ const actions = defineCollection({
   }),
 });
 
+const newsletters = defineCollection({
+  // The body of each Markdown file is the newsletter itself.
+  loader: glob({ pattern: '**/*.md', base: './src/content/newsletters' }),
+  schema: z.object({
+    title: requiredText('title'),
+    date: dateField('date'),
+    // A one or two sentence teaser shown on the home page and the newsletter list.
+    summary: optionalText,
+    visibility,
+    status: z.enum(['draft', 'published'], {
+      error: 'status must be "draft" or "published".',
+    }),
+  }),
+});
+
 export const collections = {
   people,
   circles,
@@ -159,4 +174,5 @@ export const collections = {
   meetings,
   decisions,
   actions,
+  newsletters,
 };

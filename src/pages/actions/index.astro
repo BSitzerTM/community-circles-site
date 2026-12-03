@@ -18,7 +18,7 @@ const statuses = ['open', 'in progress', 'done', 'dropped'];
 <Base title="Actions">
   <h1>Actions</h1>
   <p class="lede">
-    Things the group has agreed someone will do. Overdue actions are marked, and they are also shown on the home page.
+    Things the group has agreed someone will do. Overdue actions are marked. Editors can change an action's status with its Update link, which opens it in the editor after a GitHub login.
   </p>
 
   <div data-filter-root>
@@ -57,6 +57,7 @@ const statuses = ['open', 'in progress', 'done', 'dropped'];
           <th scope="col">Circle</th>
           <th scope="col">Due</th>
           <th scope="col">Status</th>
+          <th scope="col">Update</th>
         </tr>
       </thead>
       <tbody>
@@ -84,6 +85,12 @@ const statuses = ['open', 'in progress', 'done', 'dropped'];
                   {overdue ? <Badge tone="alert">Overdue by {late} day{late === 1 ? '' : 's'}</Badge> : null}
                 </td>
                 <td>{a.data.status}</td>
+                <td>
+                  {/* Opens this action in the editor. Editors are asked to log in with GitHub. */}
+                  <a href={`${url('admin/')}#/collections/actions/entries/${a.id}`} aria-label={`Update the action: ${a.data.title}`}>
+                    Update
+                  </a>
+                </td>
               </tr>
             );
           })

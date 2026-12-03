@@ -278,3 +278,36 @@ collections:
         options:
           - { label: Public, value: public }
           - { label: Members only, value: members }
+
+  - name: newsletters
+    label: Newsletters
+    folder: src/content/newsletters
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{fields.date}}-{{fields.title | slugify}}"
+    summary: "{{fields.title}} ({{fields.status}})"
+    sortable_fields: ["fields.date", "fields.status"]
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Date sent, name: date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD" }
+      - { label: Summary, name: summary, widget: text, required: false, hint: "One or two sentences. Shown on the home page and the newsletter list." }
+      - label: Visibility
+        name: visibility
+        widget: select
+        default: public
+        options:
+          - { label: Public, value: public }
+          - { label: Members only, value: members }
+        hint: "Members-only newsletters are left out of the public site."
+      - label: Status
+        name: status
+        widget: select
+        default: draft
+        options:
+          - { label: Draft (not published), value: draft }
+          - { label: Published, value: published }
+        hint: "Only published, public newsletters appear on the site."
+      - label: Newsletter
+        name: body
+        widget: markdown

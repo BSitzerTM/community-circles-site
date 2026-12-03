@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { formatDate, publicNewsletters, url } from '../../lib/records';
+import { render } from 'astro:content';
+
+// One page per published, public newsletter. Anything else gets no page at all.
+export async function getStaticPaths() {
+  const newsletters = await publicNewsletters();
+  return newsletters.map((newsletter) => ({ params: { id: newsletter.id }, props: { newsletter } }));
+}
+
+const { newsletter } = Astro.props;
+const { Content } = await render(newsletter);
+---
+<Base title={newsletter.data.title} description={newsletter.data.summary ?? undefined}>
+  <p class="meta"><a href={url('newsletter/')}>All newsletters</a></p>
+  <h1>{newsletter.data.title}</h1>
+  <p class="lede">{formatDate(newsletter.data.date)}</p>
+  <div class="minutes">
+    <Content />
+  </div>
+</Base>
