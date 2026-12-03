@@ -2,13 +2,13 @@
 
 This guide is for editors. You do not need to know how to code. You fill in forms, and the site updates itself.
 
-The public site is at `https://bsitzertm.github.io/community-circles-site/`. The editing page is at `https://bsitzertm.github.io/community-circles-site/admin/`.
+The public site is at `https://marineestate.co.za/`. The editing page is at `https://marineestate.co.za/admin/`.
 
 ---
 
 ## 1. Logging in
 
-1. Open the editing page: `https://bsitzertm.github.io/community-circles-site/admin/`.
+1. Open the editing page: `https://marineestate.co.za/admin/`.
 2. Click **Login with GitHub**.
 3. If GitHub asks you to authorise the app, click **Authorize**.
 4. You should see the list of sections on the left: People, Circles, Roles, Meetings, Decisions, Actions.

@@ -1,13 +1,12 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// GitHub Pages serves a project site at https://<owner>.github.io/<repo>/,
-// so every link on the site needs that prefix (`base`).
-// If the site moves to its own domain at the root, change `base` to '/'
-// and `site` to the new address.
+// The site is published at the root of marineestate.co.za (see public/CNAME).
+// For a GitHub project-site address instead, set site to https://<owner>.github.io
+// and base to '/<repo>'.
 export default defineConfig({
-  site: 'https://bsitzertm.github.io',
-  base: '/community-circles-site',
+  site: 'https://marineestate.co.za',
+  base: '/',
   trailingSlash: 'always',
   output: 'static',
 });

@@ -89,7 +89,7 @@ You need a GitHub account and Node.js 22 or newer on your own computer (only if 
 1. Open the repository on GitHub, then go to **Settings → Pages**.
 2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
 3. Nothing else is needed. The next push to `main` builds and publishes the site.
-4. The site will be at `https://bsitzertm.github.io/community-circles-site/`.
+4. The site will be at `https://marineestate.co.za/`.
 
 If you later use your own domain, change `site` and `base` in [astro.config.mjs](astro.config.mjs) to match.
 
@@ -128,7 +128,7 @@ You need a free [Cloudflare](https://www.cloudflare.com) account (the free plan 
 1. On GitHub, go to **Settings → Developer settings → OAuth Apps → New OAuth App**. (Use the account that owns the repository.)
 2. Fill in:
    - **Application name:** CCME site editor
-   - **Homepage URL:** `https://bsitzertm.github.io/community-circles-site/`
+   - **Homepage URL:** `https://marineestate.co.za/`
    - **Authorization callback URL:** `https://YOUR-PROXY-ADDRESS/callback`. Leave a placeholder for now; you will update it in step 5c.
 3. Click **Register application**.
 4. Note the **Client ID**. Click **Generate a new client secret** and note it too. Keep the secret private.
@@ -139,7 +139,7 @@ The most widely used open source option is [sterlingwes/decap-proxy](https://git
 
 1. Get a copy of the proxy project and install its dependencies (you need Node.js on your computer for this step).
 2. Store the GitHub Client ID and Client secret as secrets, using the names the proxy's README asks for (usually `GITHUB_OAUTH_ID` and `GITHUB_OAUTH_SECRET`). Use `npx wrangler secret put NAME` for each one.
-3. If the proxy asks for an allowed origin, give it `https://bsitzertm.github.io`.
+3. If the proxy asks for an allowed origin, give it `https://marineestate.co.za`.
 4. Run `npx wrangler deploy`. Wrangler prints the proxy's address, for example `https://community-circles-auth.yourname.workers.dev`.
 
 You can also use the Cloudflare Worker template from the [Decap backends overview](https://decapcms.org/docs/backends-overview/), or a hosted option such as Decap Turbo. Check that any free tier still applies before you rely on it.
@@ -151,7 +151,7 @@ You can also use the Cloudflare Worker template from the [Decap backends overvie
    The second entry is needed. The proxy adds `?provider=github` to the redirect, and GitHub only accepts a redirect that matches a registered URI exactly. Without it, you get the error "The redirect_uri is not associated with this application".
 2. Open [public/admin/config.yml](public/admin/config.yml). Replace `https://YOUR-OAUTH-PROXY.example.workers.dev` under `backend:` with your proxy's address. Do not add `/auth` to it; the config already has `auth_endpoint: auth`.
 3. Commit and push. The site rebuilds.
-4. Open `https://bsitzertm.github.io/community-circles-site/admin/` and click **Login with GitHub**.
+4. Open `https://marineestate.co.za/admin/` and click **Login with GitHub**.
 
 ### 5d. Give editors access
 
@@ -208,7 +208,7 @@ To run the alerts by hand: **Actions → Build, deploy and checks → Run workfl
 
 ```bash
 npm install          # first time only
-npm run dev          # preview at http://localhost:4321/community-circles-site/
+npm run dev          # preview at http://localhost:4321/
 npm run build        # full build, including all the checks
 npm run check        # type-check the TypeScript and Astro files
 npm run alerts       # print the alerts that apply today (no issues are created without a token)

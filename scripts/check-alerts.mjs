@@ -23,7 +23,7 @@ const token = process.env.GITHUB_TOKEN;
 const repo = process.env.GITHUB_REPOSITORY ?? 'BSITZERTM/community-circles-site';
 const [owner] = repo.split('/');
 const repoName = repo.split('/')[1];
-const siteUrl = `https://${owner.toLowerCase()}.github.io/${repoName}/`;
+const siteUrl = 'https://marineestate.co.za/';
 
 // Email settings. Owners' addresses are kept in the OWNER_EMAILS secret, never
 // in the repo, because the repo is public. The log never prints an address.
