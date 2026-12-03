@@ -209,26 +209,11 @@ h3 {
 }
 
 /* Home page: the logo is the heading. */
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 19rem) 1fr;
-  gap: 1.5rem 2.5rem;
-  align-items: center;
+.intro {
   margin: 0.5rem 0 1rem;
 }
 
-.hero h1 {
-  margin: 0;
-  line-height: 0;
-}
-
-.hero-logo {
-  width: 100%;
-  max-width: 19rem;
-  height: auto;
-}
-
-.hero p {
+.intro p {
   margin: 0 0 0.75rem;
 }
 
@@ -514,11 +499,6 @@ input[type='date'] {
     justify-content: center;
   }
 
-  .hero {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
-  }
 
   .page-logo img {
     width: 8rem;
