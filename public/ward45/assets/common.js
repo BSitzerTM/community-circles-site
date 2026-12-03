@@ -10,6 +10,9 @@
 })();
 if(window.Chart){Chart.defaults.animation=false;}
 /* Shared helpers for every page. Data files set window globals; no fetch() so file:// works. */
+// Base paths: the Ward 45 pages use the defaults. The copy at the site root sets REPORT_BASE and REPORT_HOME first.
+const RB=window.REPORT_BASE||'';
+const HOME=window.REPORT_HOME||'../';
 const PAGES = [
   ['index.html','Overview'],['people.html','People'],['marine-estate-requests.html','Marine Estate requests'],['business.html','Informal trade'],
   ['council.html','Subcouncil 19'],['fire.html','Fire'],['waste.html','Refuse'],
@@ -19,17 +22,17 @@ const PAGES = [
 // Same header and footer as the main Connected Community site (its logo, navigation, wave and footer).
 function buildHeader(active){
   const h=document.createElement('header');h.className='site-header';
-  h.innerHTML='<a class="brand" href="../"><img src="assets/brand/lockup-sm.png" alt="Connected Community Marine Estate, home" width="116" height="88"></a>'+
-    '<nav aria-label="Ward 45 report"><ul class="nav-list">'+PAGES.map(p=>'<li><a href="'+p[0]+'"'+(p[0]===active?' aria-current="page"':'')+'>'+p[1]+'</a></li>').join('')+'</ul></nav>';
+  h.innerHTML='<a class="brand" href="'+HOME+'"><img src="'+RB+'assets/brand/lockup-sm.png" alt="Connected Community Marine Estate, home" width="116" height="88"></a>'+
+    '<nav aria-label="Ward 45 report"><ul class="nav-list">'+PAGES.map(p=>'<li><a href="'+RB+p[0]+'"'+(p[0]===active?' aria-current="page"':'')+'>'+p[1]+'</a></li>').join('')+'</ul></nav>';
   document.body.prepend(h);
   const w=document.createElement('div');w.className='wave';w.setAttribute('aria-hidden','true');h.after(w);
 }
 function buildFooter(extra){
   const f=document.createElement('footer');f.className='site-footer';
-  f.innerHTML='<div class="footer-brand"><img src="assets/brand/mark-sm-white.png" alt="" width="81" height="72"><img src="assets/brand/lockup-sm-white.png" alt="Connected Community Marine Estate" width="126" height="96"></div>'+
+  f.innerHTML='<div class="footer-brand"><img src="'+RB+'assets/brand/mark-sm-white.png" alt="" width="81" height="72"><img src="'+RB+'assets/brand/lockup-sm-white.png" alt="Connected Community Marine Estate" width="126" height="96"></div>'+
    '<p>Ward 45 data report, built from City of Cape Town open data. Map basemap &copy; Esri. Map data &copy; OpenStreetMap contributors. '+
    'Counts are for features that touch the Ward 45 or Subcouncil 19 boundary. '+(extra||'')+' Data pulled '+(window.META?META.pulled:'')+'.</p>'+
-   '<p><a href="../">Back to the Connected Community site</a></p>';
+   '<p><a href="'+HOME+'">Back to the Connected Community site</a></p>';
   document.body.appendChild(f);
 }
 function newMap(id, opts){

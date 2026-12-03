@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marine Estate service requests · Ward 45</title>
+<link rel="stylesheet" href="ward45/assets/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="ward45/assets/style.css">
+</head><body>
+<main>
+<h1>Marine Estate service requests</h1>
+<p class="lede">City service requests logged inside the Marine Estate, Muizenberg, in the last 12 months (<span id="win"></span>). Shows where completion dates are missing, where requests cluster, which faults recur, and how long completed requests took.</p>
+
+<h2>Completion dates are missing</h2>
+<div class="note" id="admin-call"></div>
+<div class="grid g4" id="stats" style="margin-top:16px"></div>
+<div class="grid g2" style="margin-top:16px">
+  <div class="card"><h3>How long ago the requests were logged</h3><div id="bands"></div></div>
+  <div class="card"><h3>Missing completion dates, by type</h3><div id="bytype" style="max-height:340px;overflow:auto"></div></div>
+</div>
+<div class="card" style="margin-top:16px"><h3>Oldest requests with no completion date</h3><p class="lede" style="margin:0 0 8px">Check these first. Reference numbers are the City's notification numbers.</p><div id="oldest" style="overflow:auto"></div></div>
+
+<h2>Map</h2>
+<div class="toolbar">
+  <label><input type="checkbox" data-l="rec" checked> Recurring hotspots (3+ same type within about 35 m)</label>
+  <label><input type="checkbox" data-l="done"> Completed requests</label>
+  <label><input type="checkbox" data-l="missing" checked> No completion date</label>
+  <label><input type="checkbox" id="c-poly" checked> Estate boundary</label>
+</div>
+<div id="map" class="map tall"></div>
+<div class="note info" style="margin-top:10px">The estate boundary is hand-drawn and approximate. Requests within 40 m of it are included, because the City places some requests on the nearest street or erf. Administrative and account requests are left out.</div>
+
+<h2>Most-repeated faults in the estate</h2>
+<div class="card" style="overflow:auto"><div id="top"></div></div>
+
+<h2>How long completed requests took</h2>
+<p class="lede">Median days from the logged date to the completed date, for types with at least five completed requests in the last 12 months. Only requests with a completion date are counted, so figures are understated where many dates are missing.</p>
+<div class="card" style="overflow:auto"><div id="turn"></div></div>
+</main>
+
+<script src="ward45/assets/vendor/leaflet/leaflet.js"></script>
+<script src="ward45/data/bounds.js"></script>
+<script src="ward45/data/marine12.js"></script>
+<script>window.REPORT_BASE="ward45/";window.REPORT_HOME="./";</script>
+<script src="ward45/assets/common.js"></script>
+<script>
+buildHeader('marine-estate-requests.html');
+const M=D.m12,C=M.counts;
+document.getElementById('win').textContent='from '+M.window[0]+' to '+M.window[1];
+document.getElementById('admin-call').innerHTML='<strong>Admin action needed: add completion dates.</strong> '+
+  fmt(C.missing)+' of the '+fmt(C.physical)+' physical requests logged in the last 12 months have no completion date, and '+
+  fmt(M.missingBands[2][1]+M.missingBands[3][1])+' of them were logged more than 90 days ago. When a request is closed, its completion date should be entered in the City\'s system. Without it, the request cannot be measured, and it is not clear whether the work was done.';
+document.getElementById('stats').innerHTML=
+  statCard(fmt(C.physical),'physical requests in the last 12 months','excluding '+fmt(C.admin)+' account and admin requests')+
+  statCard(fmt(C.completed),'with a completion date','used for the turnaround figures')+
+  statCard(fmt(C.missing),'with no completion date','needs an admin to add one')+
+  statCard(Math.round(100*C.missing/C.physical)+'%','of physical requests missing a date','');
+document.getElementById('bands').innerHTML='<table class="t"><tr><th>Logged</th><th class="num">Missing completion date</th></tr>'+M.missingBands.map(b=>'<tr><td>'+esc(b[0])+'</td><td class="num">'+b[1]+'</td></tr>').join('')+'</table>';
+document.getElementById('bytype').innerHTML='<table class="t"><tr><th>Complaint type</th><th class="num">Missing</th></tr>'+M.missingByType.map(t=>'<tr><td>'+esc(t[0])+'</td><td class="num">'+t[1]+'</td></tr>').join('')+'</table>';
+document.getElementById('oldest').innerHTML='<table class="t"><tr><th>Logged</th><th class="num">Days since logged</th><th>Complaint type</th><th>Reference</th></tr>'+M.oldestMissing.map(o=>'<tr><td>'+esc(o.c)+'</td><td class="num">'+o.age+'</td><td>'+esc(o.t)+'</td><td>'+esc(o.id)+'</td></tr>').join('')+'</table>';
+const map=L.map('map',{preferCanvas:true});
+const street=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Basemap &copy; Esri, HERE, Garmin, OpenStreetMap contributors'});
+const imagery=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery &copy; Esri'});
+street.addTo(map);
+L.control.layers({'Street map':street,'Satellite':imagery},{},{collapsed:true}).addTo(map);
+const poly=L.polygon(M.POLY,{color:'#35342f',weight:2,fill:false,dashArray:'6 4'}).addTo(map);
+map.fitBounds(poly.getBounds().pad(.15));
+const layers={rec:L.layerGroup().addTo(map),done:L.layerGroup(),missing:L.layerGroup().addTo(map)};
+M.hotspots.slice(0,60).forEach(c=>L.circle([c.lat,c.lon],{radius:14+c.n*4,color:'#7c3aed',weight:2,fillColor:'#7c3aed',fillOpacity:.3})
+  .bindPopup('<b>'+esc(c.type)+'</b><br>'+c.n+' requests, '+c.first+' to '+c.last+'<br>No completion date: '+c.missing+'<br>Median days (completed): '+(c.median==null?'n/a':c.median)).addTo(layers.rec));
+const seen={};
+M.points.forEach(p=>{const k=p.lat.toFixed(5)+p.lon.toFixed(5);const n=seen[k]=(seen[k]||0)+1;const j=(n-1)*0.00004;
+  const isDone=!!p.done;
+  L.circleMarker([p.lat+j,p.lon+j],{radius:isDone?4:6,color:'#222',weight:1,fillColor:isDone?'#2e8b57':'#c0392b',fillOpacity:.8})
+   .bindPopup('<b>'+esc(p.t)+'</b><br>Ref '+esc(p.id)+'<br>Logged '+esc(p.c)+'<br>'+(isDone?'Completed '+esc(p.done)+' ('+p.d+' days)':'<strong>No completion date. Admin to add one.</strong>')).addTo(isDone?layers.done:layers.missing);});
+document.querySelectorAll('[data-l]').forEach(c=>c.addEventListener('change',()=>{const g=layers[c.dataset.l];c.checked?g.addTo(map):map.removeLayer(g);}));
+document.getElementById('c-poly').addEventListener('change',e=>e.target.checked?poly.addTo(map):map.removeLayer(poly));
+addLegend(map,'<span style="color:#7c3aed">&#9679;</span> Recurring hotspot<br><span style="color:#c0392b">&#9679;</span> No completion date<br><span style="color:#2e8b57">&#9679;</span> Completed<br><span style="color:#35342f">- - -</span> Estate boundary (approx.)');
+document.getElementById('top').innerHTML='<table class="t"><tr><th>Complaint type</th><th class="num">Requests</th><th>First</th><th>Last</th><th class="num">Missing date</th><th class="num">Median days (completed)</th><th>Example location</th></tr>'+
+  M.hotspots.slice(0,20).map(c=>'<tr><td>'+esc(c.type)+'</td><td class="num">'+c.n+'</td><td>'+esc(c.first)+'</td><td>'+esc(c.last)+'</td><td class="num">'+c.missing+'</td><td class="num">'+(c.median==null?'n/a':c.median)+'</td><td>'+c.lat.toFixed(4)+', '+c.lon.toFixed(4)+'</td></tr>').join('')+'</table>';
+document.getElementById('turn').innerHTML='<table class="t"><tr><th>Complaint type</th><th>Theme</th><th class="num">Completed requests</th><th class="num">Median days</th><th class="num">Closed within 7 days</th></tr>'+
+  M.turnaround.map(t=>'<tr><td>'+esc(t.type)+'</td><td>'+esc(t.theme)+'</td><td class="num">'+t.n+'</td><td class="num">'+t.median+'</td><td class="num">'+t.pct7+'%</td></tr>').join('')+'</table>';
+buildFooter('Source: City of Cape Town service requests layer (spatial), last 12 months. Analysis from the Marine Estate service-request report.');
+</script>
+</body></html>

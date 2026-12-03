@@ -213,6 +213,37 @@ h3 {
   margin: 0.5rem 0 1rem;
 }
 
+/* The opening paragraph sits beside the Zandvlei photo; the second paragraph follows below. */
+.intro-lead {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.intro-lead p {
+  flex: 1;
+  margin: 0 0 1rem;
+}
+
+.intro-photo {
+  flex: 0 0 min(40%, 26rem);
+  margin: 0;
+}
+
+.intro-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+.intro-photo figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 /* Both intro paragraphs share one size, colour and spacing. */
 .intro p {
   font-size: 1.05rem;
@@ -488,6 +519,15 @@ input[type='date'] {
 @media (max-width: 40rem) {
   h1 {
     font-size: 1.7rem;
+  }
+
+  .intro-lead {
+    flex-direction: column;
+  }
+
+  .intro-photo {
+    flex: none;
+    width: 100%;
   }
 
   .site-header {

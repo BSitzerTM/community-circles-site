@@ -38,14 +38,25 @@ const latestMeetings = byDate(await publicMeetings()).slice(0, 5);
   <!-- The logo is shown in the header, so the page heading is kept for screen readers only. -->
   <h1 class="sr-only">Connected Community Marine Estate</h1>
   <div class="intro">
-    <div>
+    <div class="intro-lead">
+      <figure class="intro-photo">
+        <img
+          src={url('images/zandvlei.jpg')}
+          alt="Aerial view over Muizenberg: the Zandvlei lagoon on the left, the town's houses and a tall block of flats, and the mountains beyond."
+          width="1280"
+          height="780"
+        />
+        <figcaption>
+          Zandvlei and Muizenberg. Photo by <a href="https://commons.wikimedia.org/wiki/File:Muizenberg_with_Zandvlei.jpg">Hilton Teper</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, via Wikimedia Commons.
+        </figcaption>
+      </figure>
       <p>
         The CCME (Connected Community Marine Estate) is a growing Muizenberg based network of around 430 residents connected through 18 connected WhatsApp circles, each focused on strengthening relationships and improving life in our neighbourhood of Marine Estate. At the heart of the community is the General Community Circle, our common meeting place where newcomers begin, community-wide decisions are made, and collaboration across all circles is nurtured. Around it are special-interest circles including Greening & Vlei Care, Repair Café, Recycling & Waste Collective, Play at Zandvlei, Film Circle, Tech4Good, The Dignity Project in Vryground, MLRA Coordination Circle, the Ventnor & Windermere Verge Garden group and a Leaders Support Circle. Together these circles enable residents to contribute where their interests, skills, and passions are strongest while remaining connected to the wider community.
       </p>
-      <p>
-        Our shared purpose is simple: to build a more connected community in Marine Estate. We are guided by the principles of Sociocracy, using consent-based decision-making to encourage participation and shared ownership, and Nonviolent Communication (NVC) to cultivate empathy, understanding, and constructive dialogue. We also draw inspiration from approaches such as design thinking, asset-based community development, Open Space Technology, and appreciative inquiry, fostering practical collaboration, local leadership, and a neighbourhood where people know, support, and create positive change together.
-      </p>
     </div>
+    <p>
+      Our shared purpose is simple: to build a more connected community in Marine Estate. We are guided by the principles of Sociocracy, using consent-based decision-making to encourage participation and shared ownership, and Nonviolent Communication (NVC) to cultivate empathy, understanding, and constructive dialogue. We also draw inspiration from approaches such as design thinking, asset-based community development, Open Space Technology, and appreciative inquiry, fostering practical collaboration, local leadership, and a neighbourhood where people know, support, and create positive change together.
+    </p>
   </div>
 
   <CircleMap />
