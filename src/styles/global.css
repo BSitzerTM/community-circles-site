@@ -209,47 +209,47 @@ h3 {
 }
 
 /* Home page: the logo is the heading. */
+/* Home page introduction: the Zandvlei photo on the left, both paragraphs together on the right. */
 .intro {
-  margin: 0.5rem 0 1rem;
-}
-
-/* The opening paragraph sits beside the Zandvlei photo; the second paragraph follows below. */
-.intro-lead {
-  display: flex;
-  gap: 1.5rem;
-  align-items: flex-start;
-}
-
-.intro-lead p {
-  flex: 1;
-  margin: 0 0 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+  gap: 1.5rem 2.75rem;
+  align-items: start;
+  margin: 0.75rem 0 1.5rem;
 }
 
 .intro-photo {
-  flex: 0 0 min(40%, 26rem);
   margin: 0;
 }
 
+/* The photo is cropped to a tall frame, centred on the flag and the nearest raft. */
 .intro-photo img {
   display: block;
   width: 100%;
-  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 78% 50%;
   border: 2px solid var(--ink);
   border-radius: var(--radius);
 }
 
 .intro-photo figcaption {
-  margin-top: 0.4rem;
+  margin-top: 0.5rem;
   font-size: 0.8rem;
+  line-height: 1.4;
   color: var(--muted);
 }
 
 /* Both intro paragraphs share one size, colour and spacing. */
-.intro p {
+.intro-text p {
   font-size: 1.05rem;
   line-height: 1.7;
-  max-width: 46rem;
+  max-width: 42rem;
   margin: 0 0 1rem;
+}
+
+.intro-text p:last-child {
+  margin-bottom: 0;
 }
 
 /* About page and 404: a logo beside the heading. */
@@ -521,13 +521,13 @@ input[type='date'] {
     font-size: 1.7rem;
   }
 
-  .intro-lead {
-    flex-direction: column;
+  .intro {
+    grid-template-columns: 1fr;
   }
 
-  .intro-photo {
-    flex: none;
-    width: 100%;
+  .intro-photo img {
+    aspect-ratio: 4 / 3;
+    object-position: 70% 50%;
   }
 
   .site-header {
