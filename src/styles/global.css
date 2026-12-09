@@ -252,11 +252,12 @@ h3 {
 }
 
 /* Home page: the logo is the heading. */
-/* Home page introduction: the Zandvlei photo on the left, both paragraphs together on the right. */
+/* Home page introduction: the Zandvlei photo spans the full width, with both paragraphs below it. */
 .intro {
   display: grid;
-  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
-  gap: 1.5rem 2.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
   align-items: start;
   margin: 0.75rem 0 1.5rem;
 }
@@ -269,7 +270,7 @@ h3 {
 .intro-photo img {
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 16 / 7;
   object-fit: cover;
   object-position: 50% 50%;
   border: 2px solid var(--ink);
@@ -284,11 +285,6 @@ h3 {
 }
 
 /* Both intro paragraphs share one size, colour and spacing. */
-/* The photo stays in view beside the text as you scroll down the introduction. */
-.intro-photo {
-  position: sticky;
-  top: 6rem;
-}
 
 .intro-text p {
   font-size: 1.05rem;
@@ -773,10 +769,6 @@ input[type='date'] {
   .intro {
     grid-template-columns: 1fr;
     gap: 1.25rem;
-  }
-
-  .intro-photo {
-    position: static;
   }
 
   .intro-photo img {
