@@ -255,8 +255,8 @@ h3 {
 /* Home page introduction: the Zandvlei photo on the left, both paragraphs together on the right. */
 .intro {
   display: grid;
-  grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
-  gap: 1.5rem 2.5rem;
+  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+  gap: 1.5rem 2.75rem;
   align-items: start;
   margin: 0.75rem 0 1.5rem;
 }
@@ -284,10 +284,10 @@ h3 {
 }
 
 /* Both intro paragraphs share one size, colour and spacing. */
-.intro-text {
-  /* Two columns on desktop, so the text is about as tall as the photo beside it. */
-  columns: 2 20rem;
-  column-gap: 2.25rem;
+/* The photo stays in view beside the text as you scroll down the introduction. */
+.intro-photo {
+  position: sticky;
+  top: 6rem;
 }
 
 .intro-text p {
@@ -775,8 +775,8 @@ input[type='date'] {
     gap: 1.25rem;
   }
 
-  .intro-text {
-    columns: 1;
+  .intro-photo {
+    position: static;
   }
 
   .intro-photo img {
