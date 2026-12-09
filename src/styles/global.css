@@ -265,13 +265,13 @@ h3 {
   margin: 0;
 }
 
-/* The photo is cropped to a tall frame, centred on the flag and the nearest raft. */
+/* The photo is cropped to a tall frame, centred on the water. */
 .intro-photo img {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  object-position: 78% 50%;
+  object-position: 50% 50%;
   border: 2px solid var(--ink);
   border-radius: var(--radius);
 }
