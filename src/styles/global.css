@@ -256,7 +256,7 @@ h3 {
 .intro {
   display: grid;
   grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
-  gap: 1.5rem 2.75rem;
+  gap: 1.5rem 2.5rem;
   align-items: start;
   margin: 0.75rem 0 1.5rem;
 }
@@ -284,10 +284,16 @@ h3 {
 }
 
 /* Both intro paragraphs share one size, colour and spacing. */
+.intro-text {
+  /* Two columns on desktop, so the text is about as tall as the photo beside it. */
+  columns: 2 20rem;
+  column-gap: 2.25rem;
+}
+
 .intro-text p {
   font-size: 1.05rem;
   line-height: 1.7;
-  max-width: 42rem;
+  max-width: none;
   margin: 0 0 1rem;
 }
 
@@ -766,6 +772,11 @@ input[type='date'] {
 
   .intro {
     grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .intro-text {
+    columns: 1;
   }
 
   .intro-photo img {
