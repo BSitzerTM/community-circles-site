@@ -255,7 +255,7 @@ h3 {
 /* Home page introduction: the Zandvlei photo on the left, both paragraphs together on the right. */
 .intro {
   display: grid;
-  grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
   gap: 1.5rem 2.75rem;
   align-items: start;
   margin: 0.75rem 0 1.5rem;
@@ -269,7 +269,7 @@ h3 {
 .intro-photo img {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 3 / 2;
   object-fit: cover;
   object-position: 50% 50%;
   border: 2px solid var(--ink);
@@ -769,8 +769,8 @@ input[type='date'] {
   }
 
   .intro-photo img {
-    aspect-ratio: 4 / 3;
-    object-position: 70% 50%;
+    aspect-ratio: 4 / 5;
+    object-position: 50% 50%;
   }
 
   .site-header {
