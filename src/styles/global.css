@@ -255,7 +255,6 @@ h3 {
 /* Home page introduction: the Zandvlei photo spans the full width, with both paragraphs below it. */
 .intro {
   display: grid;
-  display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.75rem;
   align-items: start;
