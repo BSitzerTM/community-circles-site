@@ -1,0 +1,339 @@
+---
+/*
+ * SERVICE REQUESTS: RECURRING FAULTS AND COMPLETED WORK
+ *
+ * Uses the City's service-request records for Marine Estate (the data files in
+ * public/ward45/data/). The page works out repeat calls in the browser:
+ *
+ *   - An occurrence: requests of the same type within 35 m of each other, logged
+ *     less than 14 days apart. Requests logged close together are usually
+ *     duplicate reference numbers for one fault, so they count once.
+ *   - A repeat call: a location with three or more separate occurrences.
+ *
+ * Completed requests are shown as well, to celebrate the work that was closed.
+ */
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/records';
+
+const leafletCss = url('ward45/assets/vendor/leaflet/leaflet.css');
+const leafletJs = url('ward45/assets/vendor/leaflet/leaflet.js');
+const boundsJs = url('ward45/data/bounds.js');
+const dataJs = url('ward45/data/marine12.js');
+---
+<Base title="Service requests" description="Recurring faults and completed service requests in Marine Estate, Muizenberg.">
+  <link rel="stylesheet" href={leafletCss} />
+
+  <h1>Service requests</h1>
+  <p class="lede">
+    City service requests in Marine Estate, Muizenberg, over the last 12 months (<span id="window"></span>).
+    This page focuses on two things: faults that keep coming back, and the requests that have been completed.
+  </p>
+
+  <div class="note">
+    <p><strong>How a repeat call is counted.</strong> Requests of the same type within 35 m of each other are grouped as one location. Requests in that group that were logged less than 14 days apart are usually duplicate reference numbers for the same fault, so they count as one occurrence. A location with three or more separate occurrences is a repeat call. The bigger and darker the purple circle, the more often the fault has come back.</p>
+    <p>Some requests have no completion date yet, so the completed figures cover only the requests that were closed.</p>
+  </div>
+
+  <section aria-labelledby="stats-heading">
+    <h2 id="stats-heading">At a glance</h2>
+    <div class="stat-grid" id="stats"></div>
+  </section>
+
+  <section aria-labelledby="map-heading">
+    <h2 id="map-heading">Map</h2>
+    <div class="toolbar">
+      <label><input type="checkbox" data-layer="repeat" checked /> Repeat calls</label>
+      <label><input type="checkbox" data-layer="done" checked /> Completed requests</label>
+      <label><input type="checkbox" id="toggle-boundary" checked /> Estate boundary</label>
+    </div>
+    <div id="map" class="rep-map" role="region" aria-label="Map of repeat calls and completed service requests in Marine Estate"></div>
+    <p class="section-note">The estate boundary is hand-drawn and approximate. Requests within 40 m of it are included, because the City places some requests on the nearest street.</p>
+  </section>
+
+  <section aria-labelledby="repeat-heading">
+    <h2 id="repeat-heading">Recurring faults</h2>
+    <p class="section-note">Each row is one location where the same fault has come back three or more times. Ordered by the number of separate occurrences.</p>
+    <div class="table-wrap">
+      <table class="rep-table">
+        <thead>
+          <tr>
+            <th scope="col">Fault</th>
+            <th scope="col">Theme</th>
+            <th scope="col" class="num">Occurrences</th>
+            <th scope="col" class="num">References logged</th>
+            <th scope="col" class="num">Likely duplicates</th>
+            <th scope="col">First</th>
+            <th scope="col">Last</th>
+            <th scope="col">Location</th>
+          </tr>
+        </thead>
+        <tbody id="repeat-rows"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="repeat-empty" hidden>No location has three or more separate occurrences of the same fault.</p>
+  </section>
+
+  <section aria-labelledby="completed-heading">
+    <h2 id="completed-heading">Completed requests: what we are learning</h2>
+    <p class="section-note" id="completed-summary"></p>
+    <div class="table-wrap">
+      <table class="rep-table">
+        <thead>
+          <tr>
+            <th scope="col">Fault</th>
+            <th scope="col">Theme</th>
+            <th scope="col" class="num">Completed requests</th>
+            <th scope="col" class="num">Median days to complete</th>
+            <th scope="col" class="num">Closed within 7 days</th>
+          </tr>
+        </thead>
+        <tbody id="completed-rows"></tbody>
+      </table>
+    </div>
+  </section>
+</Base>
+
+<script is:inline src={leafletJs}></script>
+<script is:inline src={boundsJs}></script>
+<script is:inline src={dataJs}></script>
+<script is:inline>
+(function () {
+  var M = D.m12;
+  var POINTS = M.points.filter(function (p) { return p.lat && p.lon; });
+  var DISTANCE_M = 35;   // same fault counts as one location within this distance
+  var GAP_DAYS = 14;     // requests logged closer together than this are one occurrence
+  var REPEAT_MIN = 3;    // occurrences needed to count as a repeat call
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
+  function fmt(n) { return (n == null || isNaN(n)) ? 'n/a' : Number(n).toLocaleString('en-ZA'); }
+  function dayNum(s) { return Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 86400000; }
+  function metres(a, b) {
+    var x = (a.lon - b.lon) * Math.cos((a.lat + b.lat) / 2 * Math.PI / 180) * 111320;
+    var y = (a.lat - b.lat) * 110540;
+    return Math.sqrt(x * x + y * y);
+  }
+  function median(values) {
+    if (!values.length) return null;
+    var v = values.slice().sort(function (a, b) { return a - b; });
+    var m = Math.floor(v.length / 2);
+    return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+  }
+
+  // 1. Group requests of the same type that sit within 35 m of each other.
+  var themeOf = {};
+  M.hotspots.concat(M.turnaround).forEach(function (h) { if (h.theme && !themeOf[h.type]) themeOf[h.type] = h.theme; });
+  var byType = {};
+  POINTS.forEach(function (p) { (byType[p.t] = byType[p.t] || []).push(p); });
+  var locations = [];
+  Object.keys(byType).forEach(function (type) {
+    var pts = byType[type], n = pts.length, parent = pts.map(function (_, i) { return i; });
+    function find(x) { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; }
+    for (var a = 0; a < n; a++) for (var b = a + 1; b < n; b++) {
+      if (metres(pts[a], pts[b]) <= DISTANCE_M) parent[find(a)] = find(b);
+    }
+    var groups = {};
+    pts.forEach(function (p, i) { var r = find(i); (groups[r] = groups[r] || []).push(p); });
+    Object.keys(groups).forEach(function (k) {
+      var g = groups[k];
+      var days = g.map(function (p) { return dayNum(p.c); }).sort(function (x, y) { return x - y; });
+      // 2. Count occurrences: a gap of more than 14 days starts a new one.
+      var occurrences = 1;
+      for (var i = 1; i < days.length; i++) if (days[i] - days[i - 1] > GAP_DAYS) occurrences++;
+      var done = g.filter(function (p) { return p.done; });
+      locations.push({
+        type: type,
+        theme: themeOf[type] || '',
+        points: g,
+        occurrences: occurrences,
+        references: g.length,
+        duplicates: g.length - occurrences,
+        first: g.reduce(function (m, p) { return p.c < m ? p.c : m; }, g[0].c),
+        last: g.reduce(function (m, p) { return p.c > m ? p.c : m; }, g[0].c),
+        lat: g.reduce(function (s, p) { return s + p.lat; }, 0) / g.length,
+        lon: g.reduce(function (s, p) { return s + p.lon; }, 0) / g.length,
+        completedDays: done.map(function (p) { return p.d; })
+      });
+    });
+  });
+
+  var repeats = locations.filter(function (l) { return l.occurrences >= REPEAT_MIN; })
+    .sort(function (a, b) { return b.occurrences - a.occurrences || b.references - a.references; });
+
+  // 3. Headline figures.
+  var repeatRefs = repeats.reduce(function (s, l) { return s + l.references; }, 0);
+  var repeatDups = repeats.reduce(function (s, l) { return s + l.duplicates; }, 0);
+  var repeatOccurrences = repeats.reduce(function (s, l) { return s + l.occurrences; }, 0);
+  var completed = POINTS.filter(function (p) { return p.done; });
+  var completedDays = completed.map(function (p) { return p.d; });
+  var within7 = completedDays.filter(function (d) { return d <= 7; }).length;
+  var completedInRepeats = repeats.reduce(function (s, l) { return s + l.points.filter(function (p) { return p.done; }).length; }, 0);
+
+  document.getElementById('window').textContent = 'from ' + M.window[0] + ' to ' + M.window[1];
+  document.getElementById('stats').innerHTML = [
+    ['Repeat-call locations', fmt(repeats.length), 'same fault, three or more separate occurrences'],
+    ['Occurrences at those locations', fmt(repeatOccurrences), 'separate times the fault came back'],
+    ['Likely duplicate references', fmt(repeatDups), 'logged close together, counted once'],
+    ['Completed requests', fmt(completed.length), 'closed with a completion date'],
+    ['Median days to complete', fmt(median(completedDays)), 'across all completed requests'],
+    ['Closed within 7 days', (completedDays.length ? Math.round(100 * within7 / completedDays.length) : 0) + '%', 'of completed requests']
+  ].map(function (s) {
+    return '<div class="stat-card"><div class="n">' + esc(s[1]) + '</div><div class="l">' + esc(s[0]) + '</div><div class="s">' + esc(s[2]) + '</div></div>';
+  }).join('');
+
+  // 4. Map: repeat calls as purple circles (bigger and darker with more occurrences), completed requests in green.
+  var map = L.map('map', { preferCanvas: true, scrollWheelZoom: false });
+  var street = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Basemap &copy; Esri, HERE, Garmin, OpenStreetMap contributors' });
+  var imagery = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imagery &copy; Esri' });
+  street.addTo(map);
+  L.control.layers({ 'Street map': street, 'Satellite': imagery }, {}, { collapsed: true }).addTo(map);
+  var boundary = L.polygon(M.POLY, { color: '#35342f', weight: 2, fill: false, dashArray: '6 4' }).addTo(map);
+  map.fitBounds(boundary.getBounds().pad(0.15));
+
+  var layers = { repeat: L.layerGroup().addTo(map), done: L.layerGroup().addTo(map) };
+  repeats.forEach(function (l) {
+    var ep = l.occurrences;
+    L.circleMarker([l.lat, l.lon], {
+      radius: 8 + 4 * ep,
+      color: '#5b21b6',
+      weight: 2,
+      fillColor: '#7c3aed',
+      fillOpacity: Math.min(0.25 + 0.12 * ep, 0.9)
+    }).bindPopup(
+      '<b>' + esc(l.type) + '</b><br>' + ep + ' separate occurrences<br>' + l.references + ' references logged (' + l.duplicates + ' likely duplicates)<br>' +
+      esc(l.first) + ' to ' + esc(l.last)
+    ).addTo(layers.repeat);
+  });
+  completed.forEach(function (p) {
+    L.circleMarker([p.lat, p.lon], { radius: 4, color: '#1d5a2b', weight: 1, fillColor: '#2e8b57', fillOpacity: 0.85 })
+      .bindPopup('<b>' + esc(p.t) + '</b><br>Reference ' + esc(p.id) + '<br>Logged ' + esc(p.c) + '<br>Completed ' + esc(p.done) + ' (' + p.d + ' days)')
+      .addTo(layers.done);
+  });
+  document.querySelectorAll('[data-layer]').forEach(function (box) {
+    box.addEventListener('change', function () {
+      var g = layers[box.dataset.layer];
+      box.checked ? g.addTo(map) : map.removeLayer(g);
+    });
+  });
+  document.getElementById('toggle-boundary').addEventListener('change', function (e) {
+    e.target.checked ? boundary.addTo(map) : map.removeLayer(boundary);
+  });
+  var legend = L.control({ position: 'bottomright' });
+  legend.onAdd = function () {
+    var div = L.DomUtil.create('div');
+    div.style.cssText = 'background:#fff;border:2px solid #35342f;border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.6';
+    div.innerHTML = '<span style="color:#7c3aed">&#9679;</span> Repeat call (bigger = more occurrences)<br>' +
+      '<span style="color:#2e8b57">&#9679;</span> Completed request<br><span style="color:#35342f">- - -</span> Estate boundary (approx.)';
+    return div;
+  };
+  legend.addTo(map);
+
+  // 5. Recurring faults table.
+  var rows = repeats.map(function (l) {
+    return '<tr><td>' + esc(l.type) + '</td><td>' + esc(l.theme) + '</td><td class="num">' + l.occurrences + '</td><td class="num">' + l.references +
+      '</td><td class="num">' + l.duplicates + '</td><td>' + esc(l.first) + '</td><td>' + esc(l.last) + '</td><td>' +
+      l.lat.toFixed(4) + ', ' + l.lon.toFixed(4) + '</td></tr>';
+  });
+  document.getElementById('repeat-rows').innerHTML = rows.join('');
+  document.getElementById('repeat-empty').hidden = repeats.length > 0;
+
+  // 6. Completed requests: how long they took, by fault (from the City's completed requests).
+  document.getElementById('completed-summary').textContent =
+    fmt(completed.length) + ' requests were completed. The median time to close one is ' + fmt(median(completedDays)) + (median(completedDays) === 1 ? ' day. ' : ' days. ') +
+    fmt(completedInRepeats) + ' of them were at locations that keep coming back, so the work was done, but the fault returned.';
+  document.getElementById('completed-rows').innerHTML = M.turnaround.map(function (t) {
+    return '<tr><td>' + esc(t.type) + '</td><td>' + esc(t.theme) + '</td><td class="num">' + t.n + '</td><td class="num">' + t.median + '</td><td class="num">' + t.pct7 + '%</td></tr>';
+  }).join('');
+})();
+</script>
+
+<style>
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0.85rem;
+    margin: 0.75rem 0 0.5rem;
+  }
+
+  .stat-card {
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+    background: var(--paper);
+  }
+
+  .stat-card .n {
+    font-size: 1.7rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .stat-card .l {
+    font-weight: 700;
+    margin-top: 0.25rem;
+  }
+
+  .stat-card .s {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin: 0.75rem 0;
+  }
+
+  .toolbar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 700;
+  }
+
+  .rep-map {
+    height: 34rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius);
+    margin: 0.5rem 0;
+  }
+
+  .rep-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+
+  .rep-table th,
+  .rep-table td {
+    padding: 0.5rem 0.6rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .rep-table thead th {
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .rep-table .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .note {
+    border-left: 5px solid var(--ink);
+    background: var(--tint);
+    padding: 0.85rem 1.1rem;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    margin: 1rem 0;
+  }
+
+  .note p {
+    margin: 0 0 0.6rem;
+  }
+
+  .note p:last-child {
+    margin: 0;
+  }
+</style>
